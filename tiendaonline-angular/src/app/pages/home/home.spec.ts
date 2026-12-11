@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Home } from './home';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 
 describe('Home', () => {
   let component: Home;
@@ -8,6 +10,14 @@ describe('Home', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Home],
+      providers: [
+  {
+    provide: ActivatedRoute,
+    useValue: {
+      queryParams: of({})
+    }
+  }
+]
     }).compileComponents();
 
     fixture = TestBed.createComponent(Home);
