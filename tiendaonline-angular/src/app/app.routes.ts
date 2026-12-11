@@ -9,6 +9,7 @@ import { Admin } from './pages/admin/admin';
 import { AdminUsuarios } from './pages/admin-usuarios/admin-usuarios';
 import { AdminProductos } from './pages/admin-productos/admin-productos';
 import { AdminProductoForm } from './pages/admin-producto-form/admin-producto-form';
+import { Perfil } from './pages/perfil/perfil';
 
 export const routes: Routes = [
 
@@ -46,12 +47,12 @@ export const routes: Routes = [
   component: AdminUsuarios
   },
 
+
+   //CRUD DE PRODUCTOS
   {
   path: 'admin/productos',
   component: AdminProductos
   },
-
-  //CRUD DE PRODUCTOS
 
   {
   path: 'admin/productos/nuevo',
@@ -61,6 +62,11 @@ export const routes: Routes = [
   {
   path: 'admin/productos/editar/:id',
   component: AdminProductoForm
-  }
+  },
   
+  //CRUD DE PERFIL
+  {
+  path: 'perfil',
+  component: Perfil
+}
 ];
