@@ -14,7 +14,11 @@ describe('AdminProductoForm', () => {
   {
     provide: ActivatedRoute,
     useValue: {
-      queryParams: of({})
+      snapshot: {
+        paramMap: {
+          get: () => null
+        }
+      }
     }
   }
 ]
