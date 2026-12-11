@@ -12,9 +12,9 @@ public class VistaController {
         return "login";
     }
 
-    @GetMapping("/perfil")
+    @GetMapping("/mi-perfil")
     public String perfil() {
 
-        return "perfil";
+        return "mi-perfil";
     }
 }
