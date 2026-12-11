@@ -31,9 +31,13 @@
 
     <ng-container *ngIf="usuario; else menuInvitado">
 
-  <span class="nav-link text-warning">
+  <a
+    class="nav-link text-warning"
+    routerLink="/perfil">
+
     👤 {{ usuario.nombre }}
-  </span>
+
+  </a>
 
   <span class="nav-link text-secondary">
     {{ usuario.rol }}
