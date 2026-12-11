@@ -14,7 +14,11 @@ describe('ProductoDetalle', () => {
   {
     provide: ActivatedRoute,
     useValue: {
-      queryParams: of({})
+      snapshot: {
+        paramMap: {
+          get: () => null
+        }
+      }
     }
   }
 ]
