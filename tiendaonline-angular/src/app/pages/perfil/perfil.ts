@@ -1,9 +1,112 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+
+import { CommonModule } from '@angular/common';
+
+import { FormsModule } from '@angular/forms';
+
+import { PerfilService } from '../../services/perfil';
+
+import { PerfilUsuario } from '../../models/perfil-usuario';
+
+import { PerfilUsuarioRequest } from '../../models/perfil-usuario-request';
 
 @Component({
-  imports: [],
   selector: 'app-perfil',
-  styleUrl: './perfil.css',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule
+  ],
   templateUrl: './perfil.html',
+  styleUrl: './perfil.css'
 })
-export class Perfil {}
+export class Perfil implements OnInit {
+
+  perfil!: PerfilUsuario;
+
+  nombre = '';
+
+  correo = '';
+
+  password = '';
+
+  mensaje = '';
+
+  constructor(
+    private perfilService: PerfilService
+  ) {}
+
+  ngOnInit(): void {
+
+    const usuarioGuardado =
+      sessionStorage.getItem('usuario');
+
+    if (!usuarioGuardado) {
+      return;
+    }
+
+    const usuario =
+      JSON.parse(usuarioGuardado);
+
+    this.perfilService
+      .obtenerPorId(usuario.id)
+      .subscribe(data => {
+
+        this.perfil = data;
+
+        this.nombre = data.nombre;
+
+        this.correo = data.correo;
+
+      });
+
+  }
+
+  guardarCambios(): void {
+
+    const usuarioGuardado =
+      sessionStorage.getItem('usuario');
+
+    if (!usuarioGuardado) {
+      return;
+    }
+
+    const usuario =
+      JSON.parse(usuarioGuardado);
+
+    const request: PerfilUsuarioRequest = {
+
+      nombre: this.nombre,
+
+      correo: this.correo,
+
+      password: this.password
+
+    };
+
+    this.perfilService
+      .actualizar(
+        usuario.id,
+        request
+      )
+      .subscribe({
+
+        next: () => {
+
+          this.mensaje =
+            'Perfil actualizado correctamente';
+
+        },
+
+        error: () => {
+
+          this.mensaje =
+            'Error al actualizar perfil';
+
+        }
+
+      });
+
+  }
+
+}

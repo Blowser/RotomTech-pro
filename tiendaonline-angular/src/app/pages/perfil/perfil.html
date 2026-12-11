@@ -1,1 +1,88 @@
-<p>perfil works!</p>
+<div class="container py-5">
+
+  <div class="row justify-content-center">
+
+    <div class="col-12 col-md-8 col-lg-6">
+
+      <div class="card shadow">
+
+        <div class="card-body p-4">
+
+          <h2 class="text-center mb-4">
+            ⚡ Mi Perfil
+          </h2>
+
+          <form (ngSubmit)="guardarCambios()">
+
+            <div class="mb-3">
+
+              <label class="form-label">
+                Nombre
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                name="nombre"
+                [(ngModel)]="nombre"
+                required>
+
+            </div>
+
+            <div class="mb-3">
+
+              <label class="form-label">
+                Correo electrónico
+              </label>
+
+              <input
+                type="email"
+                class="form-control"
+                name="correo"
+                [(ngModel)]="correo"
+                required>
+
+            </div>
+
+            <div class="mb-4">
+
+              <label class="form-label">
+                Nueva contraseña
+              </label>
+
+              <input
+                type="password"
+                class="form-control"
+                name="password"
+                [(ngModel)]="password"
+                placeholder="Ingrese una nueva contraseña">
+
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary w-100">
+
+              Guardar Cambios
+
+            </button>
+
+          </form>
+
+          <div
+            *ngIf="mensaje"
+            class="alert alert-success mt-3">
+
+            {{ mensaje }}
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
