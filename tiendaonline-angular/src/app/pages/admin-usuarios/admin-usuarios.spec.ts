@@ -8,6 +8,14 @@ describe('AdminUsuarios', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AdminUsuarios],
+            providers: [
+  {
+    provide: ActivatedRoute,
+    useValue: {
+      queryParams: of({})
+    }
+  }
+]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AdminUsuarios);

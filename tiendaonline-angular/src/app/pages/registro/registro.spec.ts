@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Registro } from './registro';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 
 describe('Registro', () => {
   let component: Registro;
@@ -8,6 +10,14 @@ describe('Registro', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Registro],
+      providers: [
+  {
+    provide: ActivatedRoute,
+    useValue: {
+      queryParams: of({})
+    }
+  }
+]
     }).compileComponents();
 
     fixture = TestBed.createComponent(Registro);

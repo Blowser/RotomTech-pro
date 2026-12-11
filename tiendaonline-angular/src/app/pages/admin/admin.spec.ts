@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Admin } from './admin';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 
 describe('Admin', () => {
   let component: Admin;
@@ -8,6 +10,14 @@ describe('Admin', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Admin],
+            providers: [
+  {
+    provide: ActivatedRoute,
+    useValue: {
+      queryParams: of({})
+    }
+  }
+]
     }).compileComponents();
 
     fixture = TestBed.createComponent(Admin);
