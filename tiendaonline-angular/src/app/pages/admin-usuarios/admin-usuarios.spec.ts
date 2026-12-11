@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AdminUsuarios } from './admin-usuarios';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 
 describe('AdminUsuarios', () => {
   let component: AdminUsuarios;
