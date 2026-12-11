@@ -38,6 +38,12 @@ export class Perfil implements OnInit {
 
   ngOnInit(): void {
 
+    this.cargarPerfil();
+
+  }
+
+  cargarPerfil(): void {
+
     const usuarioGuardado =
       sessionStorage.getItem('usuario');
 
@@ -93,8 +99,25 @@ export class Perfil implements OnInit {
 
         next: () => {
 
+          sessionStorage.setItem(
+            'usuario',
+            JSON.stringify({
+              ...usuario,
+              nombre: this.nombre,
+              correo: this.correo
+            })
+          );
+
+          this.password = '';
+
           this.mensaje =
             'Perfil actualizado correctamente';
+
+          this.cargarPerfil();
+
+          setTimeout(() => {
+            this.mensaje = '';
+          }, 3000);
 
         },
 
