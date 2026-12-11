@@ -70,6 +70,8 @@ export class Perfil implements OnInit {
 
   guardarCambios(): void {
 
+    this.mensaje = '';
+
     const usuarioGuardado =
       sessionStorage.getItem('usuario');
 
@@ -111,20 +113,16 @@ export class Perfil implements OnInit {
           this.password = '';
 
           this.mensaje =
-            'Perfil actualizado correctamente';
+            '✅ Perfil actualizado correctamente';
 
           this.cargarPerfil();
-
-          setTimeout(() => {
-            this.mensaje = '';
-          }, 3000);
 
         },
 
         error: () => {
 
           this.mensaje =
-            'Error al actualizar perfil';
+            '❌ Error al actualizar perfil';
 
         }
 
