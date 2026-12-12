@@ -26,21 +26,26 @@ describe('Registro', () => {
     await TestBed.configureTestingModule({
       imports: [Registro],
       providers: [
-  {
-    provide: ActivatedRoute,
-    useValue: {
-      queryParams: of({})
-    }
-  },
-  {
-    provide: UsuarioService,
-    useValue: {
-      crear: () => of({})
-    }
-  }
-]
 
+        // Simula ActivatedRoute para que el componente
+        // pueda construirse sin depender del router real.
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParams: of({})
+          }
+        },
 
+        // Mock inicial de UsuarioService.
+        // Evita llamadas reales al backend durante los tests.
+        {
+          provide: UsuarioService,
+          useValue: {
+            crear: () => of({})
+          }
+        }
+
+      ]
     }).compileComponents();
 
     fixture =
@@ -60,6 +65,7 @@ describe('Registro', () => {
 
   });
 
+  // Verifica el estado inicial del componente.
   it('debe iniciar con nombre vacío', () => {
 
     expect(component.nombre)
@@ -67,6 +73,7 @@ describe('Registro', () => {
 
   });
 
+  // Verifica el estado inicial del componente.
   it('debe iniciar con correo vacío', () => {
 
     expect(component.correo)
@@ -74,6 +81,7 @@ describe('Registro', () => {
 
   });
 
+  // Verifica el estado inicial del componente.
   it('debe iniciar con mensajeError vacío', () => {
 
     expect(component.mensajeError)
@@ -81,6 +89,8 @@ describe('Registro', () => {
 
   });
 
+  // Valida la regla de negocio:
+  // ambas contraseñas deben coincidir.
   it('debe mostrar error cuando las contraseñas no coinciden', () => {
 
     component.password =
@@ -98,58 +108,72 @@ describe('Registro', () => {
 
   });
 
+  // Simula un error del backend utilizando un mock.
+  // Permite cubrir la rama error() del subscribe.
   it('debe mostrar error cuando UsuarioService falla', () => {
 
-  component.nombre = 'Nacho';
-  component.correo = 'nacho@correo.cl';
+    component.nombre =
+      'Nacho';
 
-  component.password = '1234';
-  component.confirmarPassword = '1234';
+    component.correo =
+      'nacho@correo.cl';
 
-  const mockService = TestBed.inject(UsuarioService);
-  mockService.crear = () =>
-  throwError(() => new Error('Error de prueba'));
+    component.password =
+      '1234';
 
-  component.registrarse();
+    component.confirmarPassword =
+      '1234';
 
-  expect(component.mensajeError)
-    .toBe(
-      'No fue posible registrar el usuario'
-    );
+    const mockService =
+      TestBed.inject(UsuarioService);
+
+    mockService.crear = () =>
+      throwError(() =>
+        new Error('Error de prueba'));
+
+    component.registrarse();
+
+    expect(component.mensajeError)
+      .toBe(
+        'No fue posible registrar el usuario'
+      );
 
   });
 
+  // Comprueba que el mensaje previo se limpia antes
+  // de ejecutar una nueva validación.
   it('debe limpiar mensajeError antes de registrar', () => {
 
-  component.mensajeError =
-    'Error anterior';
+    component.mensajeError =
+      'Error anterior';
 
-  component.password =
-    '1234';
+    component.password =
+      '1234';
 
-  component.confirmarPassword =
-    '5678';
+    component.confirmarPassword =
+      '5678';
 
-  component.registrarse();
+    component.registrarse();
 
-  expect(component.mensajeError)
-    .toBe(
-      'Las contraseñas no coinciden'
-    );
+    expect(component.mensajeError)
+      .toBe(
+        'Las contraseñas no coinciden'
+      );
 
   });
 
+  /*
+   * FUTURAS PRUEBAS
+   *
+   * - registro exitoso (mock UsuarioService)
+   * - navegación a /login
+   * - validación del objeto UsuarioRequest enviado
+   * - comprobación de llamada a UsuarioService.crear()
+   *
+   * Actualmente se encuentra cubierta:
+   *  validación de contraseñas
+   *  limpieza de mensajes
+   *  rama error() del subscribe
+   */
 
-
-
-/*
- * FUTURAS PRUEBAS
- *
- * - registro exitoso usando un UsuarioService falso
- * - navegación correcta hacia /login
- * - validación del objeto UsuarioRequest enviado
- * - verificación de llamada a UsuarioService.crear()
- *
- * Actualmente se encuentra cubierta la rama de error.
- */
 });
