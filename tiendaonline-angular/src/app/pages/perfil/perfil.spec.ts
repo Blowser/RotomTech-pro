@@ -71,4 +71,13 @@ describe('Perfil', () => {
 
   });
 
+  /*
+ * FUTURAS PRUEBAS
+ *
+ * - cargarPerfil() con usuario válido en sessionStorage.
+ * - cargarPerfil() cargando datos desde PerfilService.
+ * - guardarCambios() cuando actualización es exitosa.
+ * - guardarCambios() cuando ocurre un error.
+ * - validar actualización de nombre y correo.
+ */
 });

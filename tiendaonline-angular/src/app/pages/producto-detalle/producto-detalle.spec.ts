@@ -64,5 +64,12 @@ describe('ProductoDetalle', () => {
       .toBeUndefined();
 
   });
-
+/*
+ * FUTURAS PRUEBAS
+ *
+ * - ngOnInit() cargando un producto válido.
+ * - validar asignación de producto en la respuesta exitosa.
+ * - cubrir rama de error al obtener producto.
+ * - validar comportamiento con ID inexistente.
+ */
 });
