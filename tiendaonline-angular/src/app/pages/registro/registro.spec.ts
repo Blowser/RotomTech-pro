@@ -14,6 +14,7 @@ import { Registro } from './registro';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { UsuarioService } from '../../services/usuario';
+import { throwError } from 'rxjs';
 
 describe('Registro', () => {
 
@@ -38,6 +39,7 @@ describe('Registro', () => {
     }
   }
 ]
+
 
     }).compileComponents();
 
@@ -95,6 +97,7 @@ describe('Registro', () => {
       );
 
   });
+
   it('debe mostrar error cuando UsuarioService falla', () => {
 
   component.nombre = 'Nacho';
@@ -103,14 +106,9 @@ describe('Registro', () => {
   component.password = '1234';
   component.confirmarPassword = '1234';
 
-  const mockService =
-    TestBed.inject(UsuarioService);
-
-  mockService.crear = () => ({
-    subscribe: ({ error }: any) => {
-      error();
-    }
-  }) as any;
+  const mockService = TestBed.inject(UsuarioService);
+  mockService.crear = () =>
+  throwError(() => new Error('Error de prueba'));
 
   component.registrarse();
 
@@ -119,28 +117,39 @@ describe('Registro', () => {
       'No fue posible registrar el usuario'
     );
 
-});
+  });
+
+  it('debe limpiar mensajeError antes de registrar', () => {
+
+  component.mensajeError =
+    'Error anterior';
+
+  component.password =
+    '1234';
+
+  component.confirmarPassword =
+    '5678';
+
+  component.registrarse();
+
+  expect(component.mensajeError)
+    .toBe(
+      'Las contraseñas no coinciden'
+    );
+
+  });
+
+
+
+
 /*
  * FUTURAS PRUEBAS
  *
- * - registro exitoso (mock UsuarioService)
- * - error al registrar usuario (mock UsuarioService)
- * - navegación a login
- * - validación de datos enviados
- * - interacción con UsuarioService
- *
- * Estas pruebas requerirán simular respuestas del backend
- * para evitar llamadas reales a Oracle o Spring Boot.
- */
-
-/*
- * NIVEL 2 - MOCKS
- *
  * - registro exitoso usando un UsuarioService falso
- * - registro con error usando un UsuarioService falso
+ * - navegación correcta hacia /login
+ * - validación del objeto UsuarioRequest enviado
+ * - verificación de llamada a UsuarioService.crear()
  *
- * Objetivo:
- * cubrir ramas next() y error()
+ * Actualmente se encuentra cubierta la rama de error.
  */
-
 });
