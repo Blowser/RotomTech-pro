@@ -162,10 +162,47 @@ describe('Registro', () => {
 
   });
 
+  // Simula un registro exitoso utilizando un UsuarioService falso.
+  // Permite cubrir la rama next() del subscribe.
+  it('debe completar el registro correctamente', () => {
+
+    component.nombre = 'Nacho';
+
+    component.correo =
+      'nacho@correo.cl';
+
+    component.password =
+      '1234';
+
+    component.confirmarPassword =
+      '1234';
+
+    const mockService =
+      TestBed.inject(
+        UsuarioService
+      );
+
+    mockService.crear = () =>
+      ({
+        subscribe: ({ next }: any) => {
+          next();
+        }
+      }) as any;
+
+    component.registrarse();
+
+    // Si llegamos aquí sin errores,
+    // significa que la rama next()
+    // fue ejecutada correctamente.
+
+    expect(component.mensajeError)
+      .toBe('');
+
+  });
   /*
    * FUTURAS PRUEBAS
    *
-   * - registro exitoso (mock UsuarioService)
+
    * - navegación a /login
    * - validación del objeto UsuarioRequest enviado
    * - comprobación de llamada a UsuarioService.crear()
@@ -174,6 +211,7 @@ describe('Registro', () => {
    *  validación de contraseñas
    *  limpieza de mensajes
    *  rama error() del subscribe
+   *  registro exitoso (mock UsuarioService)
    */
 
 });
