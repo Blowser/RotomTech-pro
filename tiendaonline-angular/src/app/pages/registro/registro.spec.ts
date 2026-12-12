@@ -13,6 +13,7 @@ import {
 import { Registro } from './registro';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
+import { UsuarioService } from '../../services/usuario';
 
 describe('Registro', () => {
 
@@ -24,13 +25,20 @@ describe('Registro', () => {
     await TestBed.configureTestingModule({
       imports: [Registro],
       providers: [
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            queryParams: of({})
-          }
-        }
-      ]
+  {
+    provide: ActivatedRoute,
+    useValue: {
+      queryParams: of({})
+    }
+  },
+  {
+    provide: UsuarioService,
+    useValue: {
+      crear: () => of({})
+    }
+  }
+]
+
     }).compileComponents();
 
     fixture =
@@ -87,15 +95,52 @@ describe('Registro', () => {
       );
 
   });
+  it('debe mostrar error cuando UsuarioService falla', () => {
 
-  /*
-   * FUTURAS PRUEBAS
-   *
-   * - registro exitoso
-   * - error al registrar usuario
-   * - navegación a login
-   * - validación de datos enviados
-   * - interacción con UsuarioService
-   */
+  component.nombre = 'Nacho';
+  component.correo = 'nacho@correo.cl';
+
+  component.password = '1234';
+  component.confirmarPassword = '1234';
+
+  const mockService =
+    TestBed.inject(UsuarioService);
+
+  mockService.crear = () => ({
+    subscribe: ({ error }: any) => {
+      error();
+    }
+  }) as any;
+
+  component.registrarse();
+
+  expect(component.mensajeError)
+    .toBe(
+      'No fue posible registrar el usuario'
+    );
+
+});
+/*
+ * FUTURAS PRUEBAS
+ *
+ * - registro exitoso (mock UsuarioService)
+ * - error al registrar usuario (mock UsuarioService)
+ * - navegación a login
+ * - validación de datos enviados
+ * - interacción con UsuarioService
+ *
+ * Estas pruebas requerirán simular respuestas del backend
+ * para evitar llamadas reales a Oracle o Spring Boot.
+ */
+
+/*
+ * NIVEL 2 - MOCKS
+ *
+ * - registro exitoso usando un UsuarioService falso
+ * - registro con error usando un UsuarioService falso
+ *
+ * Objetivo:
+ * cubrir ramas next() y error()
+ */
 
 });
