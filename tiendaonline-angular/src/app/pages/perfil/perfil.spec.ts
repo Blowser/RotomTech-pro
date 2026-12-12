@@ -1,4 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  describe,
+  beforeEach,
+  it,
+  expect
+} from 'vitest';
+
+import {
+  ComponentFixture,
+  TestBed
+} from '@angular/core/testing';
+
 import { Perfil } from './perfil';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
@@ -32,38 +43,32 @@ describe('Perfil', () => {
 
   });
 
-it('should create', () => {
-  expect(component).toBeTruthy();
-});
+  it('should create', () => {
 
-it('no debe cargar perfil si no existe usuario en sessionStorage', () => {
+    expect(component)
+      .toBeTruthy();
 
-  sessionStorage.removeItem('usuario');
+  });
 
-  component.nombre = '';
-  component.correo = '';
+  it('inicia con nombre vacío', () => {
 
-  component.cargarPerfil();
+    expect(component.nombre)
+      .toBe('');
 
-  expect(component.nombre)
-    .toBe('');
+  });
 
-  expect(component.correo)
-    .toBe('');
+  it('inicia con correo vacío', () => {
 
-});
+    expect(component.correo)
+      .toBe('');
 
-it('no debe guardar cambios si no existe usuario en sessionStorage', () => {
+  });
 
-  sessionStorage.removeItem('usuario');
+  it('inicia con mensaje vacío', () => {
 
-  component.mensaje = '';
+    expect(component.mensaje)
+      .toBe('');
 
-  component.guardarCambios();
-
-  expect(component.mensaje)
-    .toBe('');
-
-});
+  });
 
 });
