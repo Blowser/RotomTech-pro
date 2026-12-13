@@ -179,13 +179,23 @@ describe('Perfil', () => {
 
 
 
-  /*
- * FUTURAS PRUEBAS
+/*
+ * NIVEL 2 - MOCKS
  *
- * - cargarPerfil() con usuario válido en sessionStorage.
- * - cargarPerfil() cargando datos desde PerfilService.
- * - guardarCambios() cuando actualización es exitosa.
- * - guardarCambios() cuando ocurre un error.
- * - validar actualización de nombre y correo.
+ *  cargarPerfil() con usuario válido.
+ *  carga de datos desde PerfilService.
+ *  guardarCambios() con actualización exitosa.
+ *  guardarCambios() con error.
+ *
+ * Pendientes:
+ *
+ * - validar actualización de nombre y correo en sessionStorage.
+ * - verificar limpieza de password después de actualizar.
+ * - comprobar que cargarPerfil() se ejecuta tras un guardado exitoso.
+ * - cobertura completa de la actualización del usuario.
+ *
+ * Objetivo:
+ * cubrir completamente las ramas next() y error()
+ * del componente Perfil.
  */
 });
