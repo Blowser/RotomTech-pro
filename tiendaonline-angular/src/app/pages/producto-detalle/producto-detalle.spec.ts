@@ -70,21 +70,15 @@ describe('ProductoDetalle', () => {
 
   });
 
-  it('debe iniciar con producto undefined', () => {
+  it('debe cargar un producto al iniciar', () => {
 
-    expect(component.producto)
-      .toBeUndefined();
+  component.ngOnInit();
 
-  });
-
-  it('debe mantener producto undefined al iniciar sin datos válidos', () => {
-
-    component.ngOnInit();
-
-    expect(component.producto)
-      .toBeUndefined();
+  expect(component.producto)
+    .toBeDefined();
 
   });
+
 
   it('debe cargar un producto cuando existe un id válido', () => {
 
@@ -106,6 +100,15 @@ describe('ProductoDetalle', () => {
 
   });
 
+  it('debe cargar correctamente el id del producto', () => {
+
+  component.ngOnInit();
+
+  expect(component.producto?.id)
+    .toBe(1);
+
+  });
+
   it('debe asignar correctamente la categoría del producto', () => {
 
   component.ngOnInit();
@@ -115,6 +118,8 @@ describe('ProductoDetalle', () => {
   ).toBe('SEGURIDAD');
 
   });
+
+
 
 /*
  * FUTURAS PRUEBAS
