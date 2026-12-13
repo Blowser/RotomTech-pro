@@ -95,6 +95,85 @@ describe('App', () => {
 
   });
 
+  it('debe mostrar Login cuando no existe usuario', () => {
+
+  sessionStorage.removeItem('usuario');
+
+  const fixture =
+    TestBed.createComponent(App);
+
+  fixture.detectChanges();
+
+  const html =
+    fixture.nativeElement as HTMLElement;
+
+  expect(html.textContent)
+    .toContain('Login');
+
+  });
+
+  it('debe mostrar Registro cuando no existe usuario', () => {
+
+  sessionStorage.removeItem('usuario');
+
+  const fixture =
+    TestBed.createComponent(App);
+
+  fixture.detectChanges();
+
+  const html =
+    fixture.nativeElement as HTMLElement;
+
+  expect(html.textContent)
+    .toContain('Registro');
+
+  });
+
+  it('debe mostrar nombre del usuario autenticado', () => {
+
+  sessionStorage.setItem(
+    'usuario',
+    JSON.stringify({
+      nombre: 'Nacho',
+      rol: 'USUARIO'
+    })
+  );
+
+  const fixture =
+    TestBed.createComponent(App);
+
+  fixture.detectChanges();
+
+  const html =
+    fixture.nativeElement as HTMLElement;
+
+  expect(html.textContent)
+    .toContain('Nacho');
+
+  });
+
+  it('debe mostrar panel admin cuando el rol es ADMIN', () => {
+
+  sessionStorage.setItem(
+    'usuario',
+    JSON.stringify({
+      nombre: 'Nacho',
+      rol: 'ADMIN'
+    })
+  );
+
+  const fixture =
+    TestBed.createComponent(App);
+
+  fixture.detectChanges();
+
+  const html =
+    fixture.nativeElement as HTMLElement;
+
+  expect(html.textContent)
+    .toContain('Panel Admin');
+
+  });
 
 
 });
