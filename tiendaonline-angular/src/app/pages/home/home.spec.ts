@@ -192,6 +192,39 @@ describe('Home', () => {
   ).toBe(1);
 
   });
+
+  it('debe generar productosFiltrados al seleccionar una subcategoria', () => {
+
+  component.productos = [
+    {
+      id: 1,
+      nombre: 'Camara',
+      categoria: 'SEGURIDAD',
+      subcategoria: 'CAMARAS'
+    } as any
+  ];
+
+  component.seleccionarSubcategoria(
+    'CAMARAS'
+  );
+
+  expect(
+    component.productosFiltrados.length
+  ).toBe(1);
+
+  });
+
+  it('debe guardar la subcategoria seleccionada', () => {
+
+  component.seleccionarSubcategoria(
+    'CAMARAS'
+  );
+
+  expect(
+    component.subcategoriaSeleccionada
+  ).toBe('CAMARAS');
+
+  });
   /*
    * FUTURAS PRUEBAS
    *
