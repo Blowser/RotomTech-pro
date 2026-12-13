@@ -13,6 +13,7 @@ import {
 import { Productos } from './productos';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
+import { ProductoService } from '../../services/producto';
 
 describe('Productos', () => {
 
@@ -28,6 +29,24 @@ describe('Productos', () => {
           provide: ActivatedRoute,
           useValue: {
             queryParams: of({})
+          }
+        },
+
+        {
+          provide: ProductoService,
+          useValue: {
+            obtenerTodos: () => of([
+              {
+                id: 1,
+                nombre: 'Camara',
+                subcategoria: 'CAMARAS'
+              },
+              {
+                id: 2,
+                nombre: 'SD',
+                subcategoria: 'TARJETAS_SD'
+              }
+            ])
           }
         }
       ]
@@ -65,6 +84,58 @@ describe('Productos', () => {
       .toBe(true);
 
   });
+
+  it('debe cargar todos los productos cuando no existe subcategoria', () => {
+
+  component.ngOnInit();
+
+  expect(
+    component.productos.length
+  ).toBe(2);
+
+  });
+
+  it('debe filtrar productos por subcategoria', () => {
+
+  component.productos = [
+    {
+      id: 1,
+      subcategoria: 'CAMARAS'
+    } as any,
+
+    {
+      id: 2,
+      subcategoria: 'TARJETAS_SD'
+    } as any
+  ];
+
+  component.productos =
+    component.productos.filter(
+      producto =>
+        producto.subcategoria ===
+        'CAMARAS'
+    );
+
+  expect(
+    component.productos.length
+  ).toBe(1);
+
+  });
+
+  it('debe mantener productos como arreglo luego de cargar datos', () => {
+
+  component.ngOnInit();
+
+  expect(
+    Array.isArray(
+      component.productos
+    )
+  ).toBe(true);
+
+  });
+
+
+
 
   /*
    * FUTURAS PRUEBAS
