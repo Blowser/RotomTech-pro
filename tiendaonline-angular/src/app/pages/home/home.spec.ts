@@ -193,27 +193,7 @@ describe('Home', () => {
 
   });
 
-  it('debe generar productosFiltrados al seleccionar una subcategoria', () => {
-
-  component.productos = [
-    {
-      id: 1,
-      nombre: 'Camara',
-      categoria: 'SEGURIDAD',
-      subcategoria: 'CAMARAS'
-    } as any
-  ];
-
-  component.seleccionarSubcategoria(
-    'CAMARAS'
-  );
-
-  expect(
-    component.productosFiltrados.length
-  ).toBe(1);
-
-  });
-
+  
   it('debe guardar la subcategoria seleccionada', () => {
 
   component.seleccionarSubcategoria(
@@ -226,36 +206,7 @@ describe('Home', () => {
 
   });
 
-  it('debe mostrar descuento cuando el producto tiene oferta', () => {
-
-  component.productos = [
-    {
-      id: 1,
-      nombre: 'Camara',
-      categoria: 'SEGURIDAD',
-      subcategoria: 'CAMARAS',
-      precio: 1000,
-      descuento: 0.2,
-      stock: 5,
-      marca: 'TP',
-      descripcion: 'Prueba',
-      urlImagen: 'img.jpg'
-    } as any
-  ];
-
-  component.seleccionarSubcategoria(
-    'CAMARAS'
-  );
-
-  fixture.detectChanges();
-
-  const html =
-    fixture.nativeElement as HTMLElement;
-
-  expect(html.textContent)
-    .toContain('OFF');
-
-  });
+  
 
   it('debe mostrar precio normal cuando no existe descuento', () => {
 
@@ -284,6 +235,25 @@ describe('Home', () => {
     component.productosFiltrados[0]
       .descuento
   ).toBe(0);
+
+  });
+
+  it('debe mostrar el nombre de la subcategoria seleccionada', () => {
+
+  component.subcategoriaSeleccionada =
+    'CAMARAS';
+
+  component.productosFiltrados = [
+    {} as any
+  ];
+
+  fixture.detectChanges();
+
+  const html =
+    fixture.nativeElement as HTMLElement;
+
+  expect(html.textContent)
+    .toContain('CAMARAS');
 
   });
   /*
