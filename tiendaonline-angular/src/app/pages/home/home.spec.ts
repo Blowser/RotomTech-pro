@@ -142,12 +142,20 @@ describe('Home', () => {
   it('debe mostrar productos filtrados cuando existe una subcategoria seleccionada', () => {
 
   component.productos = [
-    {
-      id: 1,
-      nombre: 'Camara',
-      subcategoria: 'CAMARAS'
-    } as any
+  {
+    id: 1,
+    nombre: 'Camara',
+    categoria: 'SEGURIDAD',
+    subcategoria: 'CAMARAS',
+    marca: 'TP',
+    descripcion: 'Camara de prueba',
+    precio: 1000,
+    descuento: 0,
+    stock: 10,
+    urlImagen: 'img.jpg'
+  } as any
   ];
+
 
   component.seleccionarSubcategoria(
     'CAMARAS'
