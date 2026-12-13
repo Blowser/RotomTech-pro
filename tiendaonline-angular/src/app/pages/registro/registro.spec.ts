@@ -199,11 +199,52 @@ describe('Registro', () => {
       .toBe('');
 
   });
+
+
+  it('debe intentar navegar a login cuando el registro es exitoso', () => {
+
+  component.nombre = 'Nacho';
+  component.correo = 'nacho@correo.cl';
+
+  component.password = '1234';
+  component.confirmarPassword = '1234';
+
+  const mockService =
+    TestBed.inject(UsuarioService);
+
+  let navego =
+    false;
+
+  component['router'].navigate =
+    () => {
+
+      navego = true;
+
+      return Promise.resolve(true);
+
+    };
+
+  mockService.crear = () =>
+    ({
+      subscribe: ({ next }: any) => {
+        next();
+      }
+    }) as any;
+
+  component.registrarse();
+
+  expect(navego)
+    .toBe(true);
+
+  });
+
+
+
   /*
    * FUTURAS PRUEBAS
    *
 
-   * - navegación a /login
+
    * - validación del objeto UsuarioRequest enviado
    * - comprobación de llamada a UsuarioService.crear()
    *
@@ -212,6 +253,7 @@ describe('Registro', () => {
    *  limpieza de mensajes
    *  rama error() del subscribe
    *  registro exitoso (mock UsuarioService)
+   *  navegación a /login
    */
 
 });
