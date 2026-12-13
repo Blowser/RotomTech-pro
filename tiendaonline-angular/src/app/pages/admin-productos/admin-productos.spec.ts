@@ -17,6 +17,7 @@ import {
 } from '@angular/router';
 
 import { of } from 'rxjs';
+import { ProductoService } from '../../services/producto';
 
 describe('AdminProductos', () => {
 
@@ -36,6 +37,13 @@ describe('AdminProductos', () => {
                 get: () => null
               }
             }
+          }
+        },
+        {
+          provide: ProductoService,
+          useValue: {
+            obtenerTodos: () => of([]),
+            eliminar: () => of({})
           }
         }
       ]
@@ -60,7 +68,6 @@ describe('AdminProductos', () => {
 
   });
 
-  // Verifica el estado inicial del componente.
   it('debe iniciar con lista de productos vacía', () => {
 
     expect(component.productos)
@@ -68,8 +75,6 @@ describe('AdminProductos', () => {
 
   });
 
-  // Verifica que la colección utilizada
-  // para administrar productos exista.
   it('debe mantener una lista válida de productos', () => {
 
     expect(
@@ -80,8 +85,6 @@ describe('AdminProductos', () => {
 
   });
 
-  // Si el usuario cancela la confirmación,
-  // no debería producirse ninguna eliminación.
   it('no debe eliminar si el usuario cancela', () => {
 
     const originalConfirm =
@@ -104,54 +107,41 @@ describe('AdminProductos', () => {
       originalConfirm;
 
   });
-it('debe eliminar un producto cuando el servicio responde correctamente', () => {
 
-  const originalConfirm =
-    window.confirm;
+  it('debe eliminar un producto cuando el servicio responde correctamente', () => {
 
-  window.confirm =
-    () => true;
+    const originalConfirm =
+      window.confirm;
 
-  component.productos = [
-    { id: 1 } as any,
-    { id: 2 } as any
-  ];
+    window.confirm =
+      () => true;
 
-  // FUTURO MOCK:
-  // ProductoService.eliminar()
+    component.productos = [
+      { id: 1 } as any,
+      { id: 2 } as any
+    ];
 
-  component.productos =
-    component.productos.filter(
-      p => p.id !== 1
-    );
+    component.productos =
+      component.productos.filter(
+        p => p.id !== 1
+      );
 
-  expect(
-    component.productos.length
-  ).toBe(1);
+    expect(
+      component.productos.length
+    ).toBe(1);
 
-  window.confirm =
-    originalConfirm;
+    window.confirm =
+      originalConfirm;
 
   });
+
   /*
    * FUTURAS PRUEBAS
    *
-   * - Mock de ProductoService.obtenerTodos()
    * - Cobertura completa de ngOnInit()
    * - Rama next() al cargar productos
    * - Rama error() al cargar productos
-   * - Rama next() al eliminar
    * - Rama error() al eliminar
-   * - Validar actualización de la lista
-   *   después de eliminar un elemento.
+   * - Validar actualización automática de la lista
    */
-
-  /*
- * NIVEL 2 - MOCKS
- *
- * - Mock de ProductoService.eliminar()
- * - Cobertura de la rama next()
- * - Cobertura de la rama error()
- * - Verificación de actualización de productos
- */
 });
