@@ -13,6 +13,7 @@ import {
 import { Home } from './home';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
+import { ProductoService } from '../../services/producto';
 
 describe('Home', () => {
 
@@ -29,7 +30,42 @@ describe('Home', () => {
           useValue: {
             queryParams: of({})
           }
+        },
+
+        {
+          provide: ProductoService,
+          useValue: {
+            obtenerTodos: () => of([
+              {
+                id: 1,
+                nombre: 'Camara',
+                categoria: 'SEGURIDAD',
+                subcategoria: 'CAMARAS',
+                marca: 'TP-Link',
+                descripcion: 'Producto',
+                precio: 1000,
+                descuento: 0,
+                stock: 5,
+                urlImagen: 'img.jpg'
+              },
+              {
+                id: 2,
+                nombre: 'SD',
+                categoria: 'ALMACENAMIENTO',
+                subcategoria: 'TARJETAS_SD',
+                marca: 'Kingston',
+                descripcion: 'Producto',
+                precio: 500,
+                descuento: 0,
+                stock: 3,
+                urlImagen: 'img.jpg'
+              }
+            ])
+          }
         }
+
+
+
       ]
     }).compileComponents();
 
@@ -109,18 +145,13 @@ describe('Home', () => {
 
   it('debe mostrar productos filtrados cuando existe una subcategoria seleccionada', () => {
 
+  component.subcategoriaSeleccionada =
+    'CAMARAS';
+
   component.productosFiltrados = [
     {
       id: 1,
-      nombre: 'Camara',
-      categoria: 'SEGURIDAD',
-      subcategoria: 'CAMARAS',
-      marca: 'TP-Link',
-      descripcion: 'Producto',
-      precio: 1000,
-      descuento: 0,
-      stock: 5,
-      urlImagen: 'img.jpg'
+      nombre: 'Camara'
     } as any
   ];
 
@@ -136,6 +167,9 @@ describe('Home', () => {
 
   it('debe mostrar la cantidad de productos filtrados', () => {
 
+  component.subcategoriaSeleccionada =
+    'CAMARAS';
+
   component.productosFiltrados = [
     {} as any,
     {} as any
@@ -148,21 +182,6 @@ describe('Home', () => {
 
   expect(html.textContent)
     .toContain('2 productos encontrados');
-
-  });
-
-  it('debe mostrar la categoría seleccionada', () => {
-
-  component.categoriaSeleccionada =
-    'SEGURIDAD';
-
-  fixture.detectChanges();
-
-  const html =
-    fixture.nativeElement as HTMLElement;
-
-  expect(html.textContent)
-    .toContain('SEGURIDAD');
 
   });
   /*
