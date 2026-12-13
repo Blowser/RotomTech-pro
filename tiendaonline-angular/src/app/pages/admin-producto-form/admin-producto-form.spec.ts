@@ -96,6 +96,20 @@ describe('AdminProductoForm', () => {
 
   });
 
+  it('debe iniciar con descripción vacía', () => {
+
+  expect(component.producto.descripcion)
+    .toBe('');
+
+  });
+
+  it('debe iniciar con categoría vacía', () => {
+
+  expect(component.producto.categoria)
+    .toBe('');
+
+  });
+
   it('debe permanecer en modo creación por defecto', () => {
 
     expect(component.modoEdicion)
