@@ -9,6 +9,9 @@ import {
   expect
 } from 'vitest';
 
+import { of } from 'rxjs';
+import { ProductoService } from '../../services/producto';
+
 describe('ProductoDetalle', () => {
 
   let component: ProductoDetalle;
@@ -24,9 +27,27 @@ describe('ProductoDetalle', () => {
           useValue: {
             snapshot: {
               paramMap: {
-                get: () => null
+                get: () => '1'
               }
             }
+          }
+        },
+        {
+          provide: ProductoService,
+          useValue: {
+            obtenerPorId: () =>
+              of({
+                id: 1,
+                nombre: 'Camara',
+                categoria: 'SEGURIDAD',
+                marca: 'TP-Link',
+                descripcion: 'Producto de prueba',
+                subcategoria: 'CAMARAS',
+                precio: 1000,
+                descuento: 0,
+                stock: 5,
+                urlImagen: 'img.jpg'
+              })
           }
         }
       ]
@@ -64,12 +85,48 @@ describe('ProductoDetalle', () => {
       .toBeUndefined();
 
   });
+
+  it('debe cargar un producto cuando existe un id válido', () => {
+
+  component.ngOnInit();
+
+  expect(
+    component.producto?.id
+  ).toBe(1);
+
+  });
+
+  it('debe asignar correctamente el nombre del producto', () => {
+
+  component.ngOnInit();
+
+  expect(
+    component.producto?.nombre
+  ).toBe('Camara');
+
+  });
+
+  it('debe asignar correctamente la categoría del producto', () => {
+
+  component.ngOnInit();
+
+  expect(
+    component.producto?.categoria
+  ).toBe('SEGURIDAD');
+
+  });
+
 /*
  * FUTURAS PRUEBAS
+ *  Listo:
+ * 
+ *  ngOnInit() cargando un producto válido.
+ *  validación de asignación de datos.
  *
- * - ngOnInit() cargando un producto válido.
- * - validar asignación de producto en la respuesta exitosa.
- * - cubrir rama de error al obtener producto.
+ * Pendientes:
+ *
+ * - cubrir rama error() al obtener producto.
  * - validar comportamiento con ID inexistente.
+ * - cubrir detectChanges().
  */
 });
