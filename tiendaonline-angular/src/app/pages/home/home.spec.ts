@@ -31,7 +31,6 @@ describe('Home', () => {
             queryParams: of({})
           }
         },
-
         {
           provide: ProductoService,
           useValue: {
@@ -41,8 +40,8 @@ describe('Home', () => {
                 nombre: 'Camara',
                 categoria: 'SEGURIDAD',
                 subcategoria: 'CAMARAS',
-                marca: 'TP-Link',
-                descripcion: 'Producto',
+                marca: 'TP',
+                descripcion: 'Prueba',
                 precio: 1000,
                 descuento: 0,
                 stock: 5,
@@ -54,7 +53,7 @@ describe('Home', () => {
                 categoria: 'ALMACENAMIENTO',
                 subcategoria: 'TARJETAS_SD',
                 marca: 'Kingston',
-                descripcion: 'Producto',
+                descripcion: 'Prueba',
                 precio: 500,
                 descuento: 0,
                 stock: 3,
@@ -63,9 +62,6 @@ describe('Home', () => {
             ])
           }
         }
-
-
-
       ]
     }).compileComponents();
 
@@ -145,43 +141,47 @@ describe('Home', () => {
 
   it('debe mostrar productos filtrados cuando existe una subcategoria seleccionada', () => {
 
-  component.subcategoriaSeleccionada =
-    'CAMARAS';
-
-  component.productosFiltrados = [
+  component.productos = [
     {
       id: 1,
-      nombre: 'Camara'
+      nombre: 'Camara',
+      subcategoria: 'CAMARAS'
     } as any
   ];
 
+  component.seleccionarSubcategoria(
+    'CAMARAS'
+  );
+
   fixture.detectChanges();
 
-  const html =
-    fixture.nativeElement as HTMLElement;
-
-  expect(html.textContent)
-    .toContain('Camara');
+  expect(
+    component.productosFiltrados.length
+  ).toBe(1);
 
   });
 
-  it('debe mostrar la cantidad de productos filtrados', () => {
+  it('debe filtrar productos por subcategoria', () => {
 
-  component.subcategoriaSeleccionada =
-    'CAMARAS';
+  component.productos = [
+    {
+      id: 1,
+      subcategoria: 'CAMARAS'
+    } as any,
 
-  component.productosFiltrados = [
-    {} as any,
-    {} as any
+    {
+      id: 2,
+      subcategoria: 'TARJETAS_SD'
+    } as any
   ];
 
-  fixture.detectChanges();
+  component.seleccionarSubcategoria(
+    'CAMARAS'
+  );
 
-  const html =
-    fixture.nativeElement as HTMLElement;
-
-  expect(html.textContent)
-    .toContain('2 productos encontrados');
+  expect(
+    component.productosFiltrados.length
+  ).toBe(1);
 
   });
   /*
