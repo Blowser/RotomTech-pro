@@ -225,6 +225,67 @@ describe('Home', () => {
   ).toBe('CAMARAS');
 
   });
+
+  it('debe mostrar descuento cuando el producto tiene oferta', () => {
+
+  component.productos = [
+    {
+      id: 1,
+      nombre: 'Camara',
+      categoria: 'SEGURIDAD',
+      subcategoria: 'CAMARAS',
+      precio: 1000,
+      descuento: 0.2,
+      stock: 5,
+      marca: 'TP',
+      descripcion: 'Prueba',
+      urlImagen: 'img.jpg'
+    } as any
+  ];
+
+  component.seleccionarSubcategoria(
+    'CAMARAS'
+  );
+
+  fixture.detectChanges();
+
+  const html =
+    fixture.nativeElement as HTMLElement;
+
+  expect(html.textContent)
+    .toContain('OFF');
+
+  });
+
+  it('debe mostrar precio normal cuando no existe descuento', () => {
+
+  component.productos = [
+    {
+      id: 1,
+      nombre: 'Camara',
+      categoria: 'SEGURIDAD',
+      subcategoria: 'CAMARAS',
+      precio: 1000,
+      descuento: 0,
+      stock: 5,
+      marca: 'TP',
+      descripcion: 'Prueba',
+      urlImagen: 'img.jpg'
+    } as any
+  ];
+
+  component.seleccionarSubcategoria(
+    'CAMARAS'
+  );
+
+  fixture.detectChanges();
+
+  expect(
+    component.productosFiltrados[0]
+      .descuento
+  ).toBe(0);
+
+  });
   /*
    * FUTURAS PRUEBAS
    *
