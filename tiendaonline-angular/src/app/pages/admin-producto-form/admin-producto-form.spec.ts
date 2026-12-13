@@ -16,6 +16,10 @@ import {
   ActivatedRoute
 } from '@angular/router';
 
+import { ProductoService } from '../../services/producto';
+import { of } from 'rxjs';
+import { Router } from '@angular/router';
+
 describe('AdminProductoForm', () => {
 
   let component: AdminProductoForm;
@@ -34,9 +38,25 @@ describe('AdminProductoForm', () => {
                 get: () => null
               }
             }
-          }
-        }
-      ]
+          },
+          
+        },
+        
+        {
+      provide: ProductoService,
+      useValue: {
+        crear: () => of({}),
+        actualizar: () => of({}),
+        obtenerPorId: () => of({})
+      }
+    },
+        {
+      provide: Router,
+      useValue: {
+        navigate: () => Promise.resolve(true)
+      }
+    }
+    ]
     }).compileComponents();
 
     fixture =
@@ -117,18 +137,55 @@ describe('AdminProductoForm', () => {
 
   });
 
+  it('debe ejecutar crear cuando no está en modo edición', () => {
+
+  let ejecutado =
+    false;
+
+  const mockService: any =
+    TestBed.inject(
+      ProductoService
+    );
+
+  mockService.crear = () => ({
+    subscribe: ({ next }: any) => {
+
+      ejecutado = true;
+
+      next();
+
+    }
+  });
+
+  component.modoEdicion = false;
+
+  component.guardar();
+
+  expect(ejecutado)
+    .toBe(true);
+
+  });
   
-  /*
-   * FUTURAS PRUEBAS
-   *
-   * - activar modo edición cuando existe id.
-   * - cargar producto desde ProductoService.
-   * - cubrir rama if(id).
-   * - cubrir rama next() al cargar producto.
-   * - cubrir rama error() al cargar producto.
-   * - guardar producto nuevo.
-   * - actualizar producto existente.
-   * - cubrir navegación a /admin/productos.
-   * - cubrir alert() de éxito.
-   */
+ /*
+ * NIVEL 2 - MOCKS
+ *
+ *  Creación exitosa de producto.
+ *
+ * Pendientes:
+ *
+ * - activar modo edición cuando existe id.
+ * - cargar producto desde ProductoService.
+ * - cubrir rama if(id).
+ * - cubrir rama next() al cargar producto.
+ * - cubrir rama error() al cargar producto.
+ *
+ * - actualizar producto existente.
+ * - error al actualizar producto.
+ *
+ * - mock de Router.navigate().
+ * - mock de window.alert().
+ *
+ * Objetivo:
+ * cubrir ramas de edición y actualización.
+ */
 });
