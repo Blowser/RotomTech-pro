@@ -69,12 +69,6 @@ describe('Productos', () => {
 
   });
 
-  it('debe iniciar con lista de productos vacía', () => {
-
-    expect(component.productos)
-      .toEqual([]);
-
-  });
 
   it('debe mantener una lista válida de productos', () => {
 
@@ -134,6 +128,13 @@ describe('Productos', () => {
 
   });
 
+  it('debe cargar productos al iniciar', () => {
+
+  expect(
+    component.productos.length
+  ).toBe(2);
+
+  });
 
 
 
