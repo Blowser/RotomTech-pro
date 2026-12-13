@@ -107,6 +107,64 @@ describe('Home', () => {
 
   });
 
+  it('debe mostrar productos filtrados cuando existe una subcategoria seleccionada', () => {
+
+  component.productosFiltrados = [
+    {
+      id: 1,
+      nombre: 'Camara',
+      categoria: 'SEGURIDAD',
+      subcategoria: 'CAMARAS',
+      marca: 'TP-Link',
+      descripcion: 'Producto',
+      precio: 1000,
+      descuento: 0,
+      stock: 5,
+      urlImagen: 'img.jpg'
+    } as any
+  ];
+
+  fixture.detectChanges();
+
+  const html =
+    fixture.nativeElement as HTMLElement;
+
+  expect(html.textContent)
+    .toContain('Camara');
+
+  });
+
+  it('debe mostrar la cantidad de productos filtrados', () => {
+
+  component.productosFiltrados = [
+    {} as any,
+    {} as any
+  ];
+
+  fixture.detectChanges();
+
+  const html =
+    fixture.nativeElement as HTMLElement;
+
+  expect(html.textContent)
+    .toContain('2 productos encontrados');
+
+  });
+
+  it('debe mostrar la categoría seleccionada', () => {
+
+  component.categoriaSeleccionada =
+    'SEGURIDAD';
+
+  fixture.detectChanges();
+
+  const html =
+    fixture.nativeElement as HTMLElement;
+
+  expect(html.textContent)
+    .toContain('SEGURIDAD');
+
+  });
   /*
    * FUTURAS PRUEBAS
    *
