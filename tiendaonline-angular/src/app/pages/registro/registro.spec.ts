@@ -11,7 +11,7 @@ import {
 } from '@angular/core/testing';
 
 import { Registro } from './registro';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { UsuarioService } from '../../services/usuario';
 import { throwError } from 'rxjs';
@@ -42,6 +42,15 @@ describe('Registro', () => {
           provide: UsuarioService,
           useValue: {
             crear: () => of({})
+          }
+        },
+
+        // Mock inicial de Router.
+        // Evita navegación real durante los tests.
+        {
+          provide: Router,
+          useValue: {
+            navigate: () => Promise.resolve(true)
           }
         }
 
