@@ -15,6 +15,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { PerfilService } from '../../services/perfil';
 
+
 describe('Perfil', () => {
 
   let component: Perfil;
@@ -29,6 +30,22 @@ describe('Perfil', () => {
           provide: ActivatedRoute,
           useValue: {
             queryParams: of({})
+          }
+        },
+
+        {
+          provide: PerfilService,
+          useValue: {
+            obtenerPorId: () => of({
+              id: 1,
+              nombre: 'Nacho',
+              correo: 'nacho@correo.cl'
+            }),
+            actualizar: () => ({
+              subscribe: ({ next }: any) => {
+                next();
+              }
+            })
           }
         }
       ]
