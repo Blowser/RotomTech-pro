@@ -10,6 +10,7 @@ import { AdminUsuarios } from './pages/admin-usuarios/admin-usuarios';
 import { AdminProductos } from './pages/admin-productos/admin-productos';
 import { AdminProductoForm } from './pages/admin-producto-form/admin-producto-form';
 import { Perfil } from './pages/perfil/perfil';
+import { RecuperarPassword } from './pages/recuperar-password/recuperar-password';
 
 export const routes: Routes = [
 
@@ -68,5 +69,11 @@ export const routes: Routes = [
   {
   path: 'perfil',
   component: Perfil
-}
+},
+
+//RECUPERAR CONTRASEÑA
+  {
+  path: 'recuperar-password',
+  component: RecuperarPassword
+},
 ];

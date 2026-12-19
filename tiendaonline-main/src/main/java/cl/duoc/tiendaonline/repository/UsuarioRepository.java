@@ -15,10 +15,24 @@ import java.util.Optional;
 public interface UsuarioRepository
         extends JpaRepository<Usuario, Long> {
 
+    // LOGIN DE USUARIO
+    // Busca un usuario utilizando su correo y contraseña.
+    // Método existente que se conserva sin modificaciones.
     Optional<Usuario> findByCorreoAndPassword(
             String correo,
             String password
     );
+
+    // RECUPERACIÓN DE CONTRASEÑA SIMULADA
+    // Comprueba si existe un usuario con el correo indicado.
+    // Spring Data JPA genera automáticamente la consulta.
+    //
+    // Devuelve:
+    // true  -> el correo está registrado.
+    // false -> el correo no está registrado.
+    //
+    // No modifica contraseñas ni envía correos.
+    boolean existsByCorreo(String correo);
 
 }
 

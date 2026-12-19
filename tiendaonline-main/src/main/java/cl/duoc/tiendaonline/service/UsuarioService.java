@@ -329,8 +329,18 @@ private UsuarioResponseDTO toDTO(
                         new RuntimeException("Credenciales inválidas"));
 
         return toDTO(usuario);
-                }
-        
+                
+}
+
+        // 4.7. RECUPERACIÓN DE CONTRASEÑA SIMULADA
+        // Consulta si existe un usuario asociado al correo indicado.
+        // Delega la búsqueda al Repository, que consulta Oracle.
+        // No modifica la contraseña ni envía correos electrónicos.
+        public boolean existeCorreo(String correo) {
+
+        return repository.existsByCorreo(correo);
+
+        }
 }
 
 

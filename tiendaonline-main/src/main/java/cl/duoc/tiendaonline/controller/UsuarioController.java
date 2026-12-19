@@ -18,6 +18,7 @@ import cl.duoc.tiendaonline.service.UsuarioService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import java.util.Map;
 // El Controller representa la capa de presentación
 // de la API y actúa como punto de entrada de las solicitudes.
 
@@ -202,6 +203,42 @@ public class UsuarioController {
 
         return ResponseEntity.ok(usuario);
         }
+
+        // RECUPERACIÓN DE CONTRASEÑA SIMULADA (POST)
+// Recibe el correo electrónico enviado desde Angular.
+// Consulta Oracle mediante UsuarioService.
+// No modifica contraseñas ni envía correos reales.
+// No revela si una cuenta está registrada.
+@PostMapping("/recuperar-password")
+public ResponseEntity<Map<String, String>> recuperarPassword(
+        @RequestBody Map<String, String> request) {
+
+    String correo = request.get("correo");
+
+    // Valida que se haya ingresado un correo.
+    if (correo == null || correo.isBlank()) {
+        return ResponseEntity.badRequest().body(
+                Map.of(
+                        "mensaje",
+                        "Debe ingresar un correo electrónico"
+                )
+        );
+    }
+
+    // Comprueba internamente si existe el correo en Oracle.
+    // No se devuelve este resultado al frontend.
+    service.existeCorreo(correo.trim());
+
+    // Respuesta uniforme para evitar revelar cuentas registradas.
+    return ResponseEntity.ok(
+            Map.of(
+                    "mensaje",
+                    "Solicitud de recuperación simulada. " +
+                    "Si el correo está registrado, " +
+                    "se podría iniciar el proceso de recuperación."
+            )
+    );
+}
 
 }
 
