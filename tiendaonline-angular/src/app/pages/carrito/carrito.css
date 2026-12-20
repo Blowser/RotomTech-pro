@@ -1,0 +1,14 @@
+.imagen-carrito {
+  max-height: 180px;
+  width: 100%;
+  object-fit: contain;
+}
+
+.card {
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.btn {
+  border-radius: 8px;
+}

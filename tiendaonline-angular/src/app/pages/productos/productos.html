@@ -8,6 +8,14 @@
     {{ productos.length }} productos encontrados
   </p>
 
+  <div *ngIf="mensajeCarrito" class="alert alert-info">
+    {{ mensajeCarrito }}
+
+    <a routerLink="/carrito" class="ms-2">
+      Ver carrito
+    </a>
+  </div>
+
   <div class="row g-4">
 
     <div
@@ -34,6 +42,7 @@
           </h5>
 
           <div class="mt-auto">
+
             <div class="precio-container">
 
               <div *ngIf="producto.descuento > 0">
@@ -41,35 +50,25 @@
                 <div class="precio-descuento-row">
 
                   <span class="precio-actual">
-
                     ${{ (producto.precio * (1 - producto.descuento)) | number:'1.0-0' }}
-
                   </span>
 
                   <span class="badge bg-danger">
-
                     {{ producto.descuento * 100 }}% OFF
-
                   </span>
 
                 </div>
 
                 <div class="precio-original">
-
                   ${{ producto.precio | number:'1.0-0' }}
-
                 </div>
 
               </div>
 
               <div *ngIf="producto.descuento <= 0">
-
                 <div class="precio-actual">
-
                   ${{ producto.precio | number:'1.0-0' }}
-
                 </div>
-
               </div>
 
             </div>
@@ -77,10 +76,20 @@
             <a
               class="btn btn-primary w-100"
               [routerLink]="['/productos', producto.id]">
-
               Ver detalle
-
             </a>
+
+            <button
+              type="button"
+              class="btn btn-outline-primary w-100 mt-2"
+              [disabled]="agregandoProductoId !== null"
+              (click)="agregarAlCarrito(producto)">
+
+              {{ agregandoProductoId === producto.id
+                ? 'Agregando...'
+                : 'Agregar al carrito' }}
+
+            </button>
 
           </div>
 

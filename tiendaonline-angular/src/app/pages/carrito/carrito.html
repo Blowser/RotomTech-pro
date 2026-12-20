@@ -1,0 +1,97 @@
+<div class="container py-5">
+
+  <h1 class="mb-4">Mi carrito RotomTech</h1>
+
+  <div *ngIf="cargando" class="alert alert-info">
+    Cargando carrito...
+  </div>
+
+  <div *ngIf="mensajeError" class="alert alert-warning">
+    {{ mensajeError }}
+  </div>
+
+  <div
+    *ngIf="!cargando && productosCarrito.length === 0"
+    class="text-center py-5">
+
+    <h3>Tu carrito está vacío</h3>
+
+    <p>Explora nuestro catálogo y guarda tus productos favoritos.</p>
+
+    <a routerLink="/productos" class="btn btn-primary">
+      Ver productos
+    </a>
+
+  </div>
+
+  <div *ngIf="!cargando && productosCarrito.length > 0">
+
+    <div
+      *ngFor="let registro of productosCarrito"
+      class="card mb-3 shadow-sm">
+
+      <div class="row g-0 align-items-center">
+
+        <div class="col-md-3 p-3 text-center">
+
+          <img
+            [src]="registro.producto.urlImagen"
+            [alt]="registro.producto.nombre"
+            class="img-fluid imagen-carrito">
+
+        </div>
+
+        <div class="col-md-6 p-3">
+
+          <h5>{{ registro.producto.nombre }}</h5>
+
+          <p class="text-secondary mb-2">
+            {{ registro.producto.marca }}
+          </p>
+
+          <p class="mb-2">
+            Cantidad: {{ registro.item.cantidad }}
+          </p>
+
+          <strong class="text-success">
+            ${{ obtenerPrecio(registro.producto) | number:'1.0-0' }}
+          </strong>
+
+        </div>
+
+        <div class="col-md-3 p-3 text-center">
+
+          <button
+            class="btn btn-outline-danger"
+            (click)="eliminarProducto(registro.item.productoId)">
+
+            Eliminar
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="card p-4 mt-4">
+
+      <h4 class="mb-3">
+        Total: ${{ obtenerTotal() | number:'1.0-0' }}
+      </h4>
+
+      <p class="text-secondary">
+        Carrito temporal para guardar productos.
+        La compra en línea no está habilitada.
+      </p>
+
+      <a routerLink="/productos" class="btn btn-primary">
+        Seguir explorando
+      </a>
+
+    </div>
+
+  </div>
+
+</div>
