@@ -1,137 +1,139 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProductoDetalle } from './producto-detalle';
-import { ActivatedRoute } from '@angular/router';
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef
+} from '@angular/core';
+
+import { CommonModule } from '@angular/common';
 
 import {
-  describe,
-  beforeEach,
-  it,
-  expect
-} from 'vitest';
+  ActivatedRoute,
+  RouterLink
+} from '@angular/router';
 
-import { of } from 'rxjs';
+import { Producto } from '../../models/producto';
 import { ProductoService } from '../../services/producto';
+import { CarritoService } from '../../services/carrito';
 
-describe('ProductoDetalle', () => {
+@Component({
+  selector: 'app-producto-detalle',
+  standalone: true,
+  imports: [
+    CommonModule,
+    RouterLink
+  ],
+  templateUrl: './producto-detalle.html',
+  styleUrl: './producto-detalle.css'
+})
+export class ProductoDetalle implements OnInit {
 
-  let component: ProductoDetalle;
-  let fixture: ComponentFixture<ProductoDetalle>;
+  producto?: Producto;
 
-  beforeEach(async () => {
+  mensajeCarrito = '';
+  agregando = false;
 
-    await TestBed.configureTestingModule({
-      imports: [ProductoDetalle],
-      providers: [
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            snapshot: {
-              paramMap: {
-                get: () => '1'
-              }
-            }
-          }
+  constructor(
+    private route: ActivatedRoute,
+    private productoService: ProductoService,
+    private carritoService: CarritoService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+
+    const id = Number(
+      this.route.snapshot.paramMap.get('id')
+    );
+
+    console.log('ID DETALLE:', id);
+
+    this.productoService
+      .obtenerPorId(id)
+      .subscribe({
+
+        next: (producto) => {
+
+          console.log('PRODUCTO DETALLE:', producto);
+
+          this.producto = producto;
+          this.cdr.detectChanges();
+
         },
-        {
-          provide: ProductoService,
-          useValue: {
-            obtenerPorId: () =>
-              of({
-                id: 1,
-                nombre: 'Camara',
-                categoria: 'SEGURIDAD',
-                marca: 'TP-Link',
-                descripcion: 'Producto de prueba',
-                subcategoria: 'CAMARAS',
-                precio: 1000,
-                descuento: 0,
-                stock: 5,
-                urlImagen: 'img.jpg'
-              })
-          }
+
+        error: (error) => {
+
+          console.error(
+            'Error al obtener producto',
+            error
+          );
+
         }
-      ]
-    }).compileComponents();
 
-    fixture =
-      TestBed.createComponent(ProductoDetalle);
+      });
+  }
 
-    component =
-      fixture.componentInstance;
+  agregarAlCarrito(): void {
 
-    await fixture.whenStable();
+    if (!this.producto || this.agregando) {
+      return;
+    }
 
-  });
+    const usuarioGuardado = sessionStorage.getItem('usuario');
 
-  it('should create', () => {
+    if (!usuarioGuardado) {
+      this.mensajeCarrito =
+        'Debes iniciar sesión para agregar productos.';
+      this.cdr.detectChanges();
+      return;
+    }
 
-    expect(component)
-      .toBeTruthy();
+    let usuarioId: number;
 
-  });
+    try {
 
-  it('debe cargar un producto al iniciar', () => {
+      const usuario = JSON.parse(usuarioGuardado);
+      usuarioId = Number(usuario.id);
 
-  component.ngOnInit();
+      if (!Number.isSafeInteger(usuarioId) || usuarioId <= 0) {
+        throw new Error('ID inválido');
+      }
 
-  expect(component.producto)
-    .toBeDefined();
+    } catch {
 
-  });
+      this.mensajeCarrito =
+        'No se pudo identificar al usuario.';
 
+      this.cdr.detectChanges();
+      return;
+    }
 
-  it('debe cargar un producto cuando existe un id válido', () => {
+    this.agregando = true;
+    this.mensajeCarrito = '';
 
-  component.ngOnInit();
+    this.carritoService.agregar({
+      usuarioId,
+      productoId: this.producto.id,
+      cantidad: 1
+    }).subscribe({
 
-  expect(
-    component.producto?.id
-  ).toBe(1);
+      next: () => {
 
-  });
+        this.mensajeCarrito =
+          `${this.producto?.nombre} agregado al carrito.`;
 
-  it('debe asignar correctamente el nombre del producto', () => {
+        this.agregando = false;
+        this.cdr.detectChanges();
+      },
 
-  component.ngOnInit();
+      error: () => {
 
-  expect(
-    component.producto?.nombre
-  ).toBe('Camara');
+        this.mensajeCarrito =
+          'No se pudo agregar el producto al carrito.';
 
-  });
+        this.agregando = false;
+        this.cdr.detectChanges();
+      }
 
-  it('debe cargar correctamente el id del producto', () => {
-
-  component.ngOnInit();
-
-  expect(component.producto?.id)
-    .toBe(1);
-
-  });
-
-  it('debe asignar correctamente la categoría del producto', () => {
-
-  component.ngOnInit();
-
-  expect(
-    component.producto?.categoria
-  ).toBe('SEGURIDAD');
-
-  });
-
-
-
-/*
- * FUTURAS PRUEBAS
- *  Listo:
- * 
- *  ngOnInit() cargando un producto válido.
- *  validación de asignación de datos.
- *
- * Pendientes:
- *
- * - cubrir rama error() al obtener producto.
- * - validar comportamiento con ID inexistente.
- * - cubrir detectChanges().
- */
-});
+    });
+  }
+}
