@@ -1,8 +1,10 @@
 import {
   describe,
   beforeEach,
+  afterEach,
   it,
-  expect
+  expect,
+  vi
 } from 'vitest';
 
 import {
@@ -10,192 +12,147 @@ import {
   TestBed
 } from '@angular/core/testing';
 
-import { Perfil } from './perfil';
-import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
-import { PerfilService } from '../../services/perfil';
+import { of, throwError } from 'rxjs';
 
+import { Perfil } from './perfil';
+import { PerfilService } from '../../services/perfil';
 
 describe('Perfil', () => {
 
   let component: Perfil;
   let fixture: ComponentFixture<Perfil>;
 
+  const perfilMock = {
+    id: 1,
+    nombre: 'Nacho',
+    correo: 'nacho@correo.cl'
+  };
+
+  const perfilServiceMock = {
+    obtenerPorId: vi.fn(),
+    actualizar: vi.fn()
+  };
+
   beforeEach(async () => {
+
+    // Cada prueba comienza sin una sesión anterior.
+    sessionStorage.clear();
+
+    vi.clearAllMocks();
+
+    perfilServiceMock.obtenerPorId.mockReturnValue(
+      of(perfilMock)
+    );
+
+    perfilServiceMock.actualizar.mockReturnValue(
+      of({})
+    );
 
     await TestBed.configureTestingModule({
       imports: [Perfil],
       providers: [
         {
-          provide: ActivatedRoute,
-          useValue: {
-            queryParams: of({})
-          }
-        },
-
-        {
           provide: PerfilService,
-          useValue: {
-            obtenerPorId: () => of({
-              id: 1,
-              nombre: 'Nacho',
-              correo: 'nacho@correo.cl'
-            }),
-            actualizar: () => ({
-              subscribe: ({ next }: any) => {
-                next();
-              }
-            })
-          }
+          useValue: perfilServiceMock
         }
       ]
     }).compileComponents();
 
-    fixture =
-      TestBed.createComponent(Perfil);
+    fixture = TestBed.createComponent(Perfil);
+    component = fixture.componentInstance;
 
-    component =
-      fixture.componentInstance;
+    fixture.detectChanges();
 
     await fixture.whenStable();
+  });
 
+  afterEach(() => {
+    sessionStorage.clear();
   });
 
   it('should create', () => {
-
-    expect(component)
-      .toBeTruthy();
-
+    expect(component).toBeTruthy();
   });
 
-  it('inicia con nombre vacío', () => {
-
-    expect(component.nombre)
-      .toBe('');
-
+  it('inicia con nombre vacío cuando no existe sesión', () => {
+    expect(component.nombre).toBe('');
   });
 
-  it('inicia con correo vacío', () => {
-
-    expect(component.correo)
-      .toBe('');
-
+  it('inicia con correo vacío cuando no existe sesión', () => {
+    expect(component.correo).toBe('');
   });
 
   it('inicia con mensaje vacío', () => {
-
-    expect(component.mensaje)
-      .toBe('');
-
+    expect(component.mensaje).toBe('');
   });
 
   it('debe cargar datos del perfil cuando existe un usuario en sessionStorage', () => {
 
-  sessionStorage.setItem(
-    'usuario',
-    JSON.stringify({
-      id: 1
-    })
-  );
+    sessionStorage.setItem(
+      'usuario',
+      JSON.stringify({ id: 1 })
+    );
 
-  const mockService: any =
-    TestBed.inject(PerfilService);
+    component.cargarPerfil();
 
-  mockService.obtenerPorId = () =>
-    ({
-      subscribe: (callback: any) => {
+    expect(perfilServiceMock.obtenerPorId)
+      .toHaveBeenCalledWith(1);
 
-        callback({
-          nombre: 'Nacho',
-          correo: 'nacho@correo.cl'
-        });
-
-      }
-    }) as any;
-
-  component.cargarPerfil();
-
-  expect(component.nombre)
-    .toBe('Nacho');
-
-  expect(component.correo)
-    .toBe('nacho@correo.cl');
-
+    expect(component.nombre).toBe('Nacho');
+    expect(component.correo).toBe('nacho@correo.cl');
   });
 
   it('debe mostrar mensaje de error cuando actualizar falla', () => {
 
-  sessionStorage.setItem(
-    'usuario',
-    JSON.stringify({
-      id: 1
-    })
-  );
-
-  const mockService: any =
-    TestBed.inject(PerfilService);
-
-  mockService.actualizar = () => ({
-    subscribe: ({ error }: any) => {
-      error();
-    }
-  });
-
-  component.guardarCambios();
-
-  expect(component.mensaje)
-    .toBe(
-      '❌ Error al actualizar perfil'
+    sessionStorage.setItem(
+      'usuario',
+      JSON.stringify({ id: 1 })
     );
 
+    perfilServiceMock.actualizar.mockReturnValue(
+      throwError(() => new Error('Error de prueba'))
+    );
+
+    component.guardarCambios();
+
+    expect(component.mensaje)
+      .toBe('❌ Error al actualizar perfil');
   });
 
   it('debe mostrar mensaje de éxito cuando actualiza correctamente', () => {
 
-  sessionStorage.setItem(
-    'usuario',
-    JSON.stringify({
-      id: 1
-    })
-  );
-
-  const mockService: any =
-    TestBed.inject(PerfilService);
-
-  mockService.actualizar = () => ({
-    subscribe: ({ next }: any) => {
-      next();
-    }
-  });
-
-  component.guardarCambios();
-
-  expect(component.mensaje)
-    .toBe(
-      '✅ Perfil actualizado correctamente'
+    sessionStorage.setItem(
+      'usuario',
+      JSON.stringify({ id: 1 })
     );
 
+    component.nombre = 'Nacho Actualizado';
+    component.correo = 'nuevo@correo.cl';
+    component.password = 'NuevaClave123';
+
+    component.guardarCambios();
+
+    expect(perfilServiceMock.actualizar)
+      .toHaveBeenCalledWith(1, {
+        nombre: 'Nacho Actualizado',
+        correo: 'nuevo@correo.cl',
+        password: 'NuevaClave123'
+      });
+
+    expect(component.mensaje)
+      .toBe('✅ Perfil actualizado correctamente');
+
+    expect(component.password).toBe('');
+
+    const usuarioGuardado = JSON.parse(
+      sessionStorage.getItem('usuario')!
+    );
+
+    expect(usuarioGuardado.nombre)
+      .toBe('Nacho Actualizado');
+
+    expect(usuarioGuardado.correo)
+      .toBe('nuevo@correo.cl');
   });
 
-
-
-/*
- * NIVEL 2 - MOCKS
- *
- *  cargarPerfil() con usuario válido.
- *  carga de datos desde PerfilService.
- *  guardarCambios() con actualización exitosa.
- *  guardarCambios() con error.
- *
- * Pendientes:
- *
- * - validar actualización de nombre y correo en sessionStorage.
- * - verificar limpieza de password después de actualizar.
- * - comprobar que cargarPerfil() se ejecuta tras un guardado exitoso.
- * - cobertura completa de la actualización del usuario.
- *
- * Objetivo:
- * cubrir completamente las ramas next() y error()
- * del componente Perfil.
- */
 });

@@ -1,3 +1,4 @@
+
 import {
   describe,
   beforeEach,
@@ -11,259 +12,199 @@ import {
 } from '@angular/core/testing';
 
 import { Home } from './home';
-import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
+import { provideRouter } from '@angular/router';
+import { Subject, of } from 'rxjs';
+
 import { ProductoService } from '../../services/producto';
+import { CarritoService } from '../../services/carrito';
+import { Producto } from '../../models/producto';
 
 describe('Home', () => {
 
   let component: Home;
   let fixture: ComponentFixture<Home>;
+  let productosSubject: Subject<Producto[]>;
 
-  beforeEach(async () => {
-
-    await TestBed.configureTestingModule({
-      imports: [Home],
-      providers: [
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            queryParams: of({})
-          }
-        },
-        {
-          provide: ProductoService,
-          useValue: {
-            obtenerTodos: () => of([
-              {
-                id: 1,
-                nombre: 'Camara',
-                categoria: 'SEGURIDAD',
-                subcategoria: 'CAMARAS',
-                marca: 'TP',
-                descripcion: 'Prueba',
-                precio: 1000,
-                descuento: 0,
-                stock: 5,
-                urlImagen: 'img.jpg'
-              },
-              {
-                id: 2,
-                nombre: 'SD',
-                categoria: 'ALMACENAMIENTO',
-                subcategoria: 'TARJETAS_SD',
-                marca: 'Kingston',
-                descripcion: 'Prueba',
-                precio: 500,
-                descuento: 0,
-                stock: 3,
-                urlImagen: 'img.jpg'
-              }
-            ])
-          }
-        }
-      ]
-    }).compileComponents();
-
-    fixture =
-      TestBed.createComponent(Home);
-
-    component =
-      fixture.componentInstance;
-
-    await fixture.whenStable();
-
-  });
-
-  it('should create', () => {
-
-    expect(component)
-      .toBeTruthy();
-
-  });
-
-  it('debe iniciar con categoria SEGURIDAD', () => {
-
-    expect(component.categoriaSeleccionada)
-      .toBe('SEGURIDAD');
-
-  });
-
-  it('debe cambiar categoria al seleccionarCategoria', () => {
-
-    component.seleccionarCategoria(
-      'ALMACENAMIENTO'
-    );
-
-    expect(component.categoriaSeleccionada)
-      .toBe('ALMACENAMIENTO');
-
-  });
-
-  it('debe limpiar subcategoria al cambiar categoria', () => {
-
-    component.subcategoriaSeleccionada =
-      'CAMARAS';
-
-    component.seleccionarCategoria(
-      'ALMACENAMIENTO'
-    );
-
-    expect(component.subcategoriaSeleccionada)
-      .toBe('');
-
-  });
-
-  it('debe obtener subcategorias de la categoria actual', () => {
-
-    component.categoriaSeleccionada =
-      'SEGURIDAD';
-
-    expect(
-      component.obtenerSubcategorias()
-    ).toEqual([
-      'CAMARAS',
-      'CAJAS_FUERTES'
-    ]);
-
-  });
-
-  it('debe seleccionar una subcategoria', () => {
-
-    component.seleccionarSubcategoria(
-      'CAMARAS'
-    );
-
-    expect(component.subcategoriaSeleccionada)
-      .toBe('CAMARAS');
-
-  });
-
-  it('debe mostrar productos filtrados cuando existe una subcategoria seleccionada', () => {
-
-  component.productos = [
-  {
-    id: 1,
-    nombre: 'Camara',
-    categoria: 'SEGURIDAD',
-    subcategoria: 'CAMARAS',
-    marca: 'TP',
-    descripcion: 'Camara de prueba',
-    precio: 1000,
-    descuento: 0,
-    stock: 10,
-    urlImagen: 'img.jpg'
-  } as any
-  ];
-
-
-  component.seleccionarSubcategoria(
-    'CAMARAS'
-  );
-
-  fixture.detectChanges();
-
-  expect(
-    component.productosFiltrados.length
-  ).toBe(1);
-
-  });
-
-  it('debe filtrar productos por subcategoria', () => {
-
-  component.productos = [
-    {
-      id: 1,
-      subcategoria: 'CAMARAS'
-    } as any,
-
-    {
-      id: 2,
-      subcategoria: 'TARJETAS_SD'
-    } as any
-  ];
-
-  component.seleccionarSubcategoria(
-    'CAMARAS'
-  );
-
-  expect(
-    component.productosFiltrados.length
-  ).toBe(1);
-
-  });
-
-  
-  it('debe guardar la subcategoria seleccionada', () => {
-
-  component.seleccionarSubcategoria(
-    'CAMARAS'
-  );
-
-  expect(
-    component.subcategoriaSeleccionada
-  ).toBe('CAMARAS');
-
-  });
-
-  
-
-  it('debe mostrar precio normal cuando no existe descuento', () => {
-
-  component.productos = [
+  const productosMock: Producto[] = [
     {
       id: 1,
       nombre: 'Camara',
       categoria: 'SEGURIDAD',
       subcategoria: 'CAMARAS',
+      marca: 'TP',
+      descripcion: 'Prueba',
       precio: 1000,
       descuento: 0,
       stock: 5,
-      marca: 'TP',
-      descripcion: 'Prueba',
       urlImagen: 'img.jpg'
-    } as any
+    },
+    {
+      id: 2,
+      nombre: 'SD',
+      categoria: 'ALMACENAMIENTO',
+      subcategoria: 'TARJETAS_SD',
+      marca: 'Kingston',
+      descripcion: 'Prueba',
+      precio: 500,
+      descuento: 0,
+      stock: 3,
+      urlImagen: 'img.jpg'
+    }
   ];
 
-  component.seleccionarSubcategoria(
-    'CAMARAS'
-  );
+  beforeEach(async () => {
 
-  fixture.detectChanges();
+    productosSubject = new Subject<Producto[]>();
 
-  expect(
-    component.productosFiltrados[0]
-      .descuento
-  ).toBe(0);
+    await TestBed.configureTestingModule({
+      imports: [Home],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ProductoService,
+          useValue: {
+            obtenerTodos: () => productosSubject.asObservable()
+          }
+        },
+        {
+          provide: CarritoService,
+          useValue: {
+            agregar: () => of({
+              id: 1,
+              usuarioId: 1,
+              productoId: 1,
+              cantidad: 1
+            })
+          }
+        }
+      ]
+    }).compileComponents();
 
+    fixture = TestBed.createComponent(Home);
+    component = fixture.componentInstance;
+
+    // Inicializa la vista antes de emitir productos.
+    fixture.detectChanges();
+
+    // Simula la respuesta del servicio después de crear el componente.
+    productosSubject.next(productosMock);
+
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('debe iniciar con categoria SEGURIDAD', () => {
+    expect(component.categoriaSeleccionada).toBe('SEGURIDAD');
+  });
+
+  it('debe cambiar categoria al seleccionarCategoria', () => {
+
+    component.seleccionarCategoria('ALMACENAMIENTO');
+
+    expect(component.categoriaSeleccionada)
+      .toBe('ALMACENAMIENTO');
+  });
+
+  it('debe limpiar subcategoria al cambiar categoria', () => {
+
+    component.subcategoriaSeleccionada = 'CAMARAS';
+
+    component.seleccionarCategoria('ALMACENAMIENTO');
+
+    expect(component.subcategoriaSeleccionada)
+      .toBe('');
+  });
+
+  it('debe obtener subcategorias de la categoria actual', () => {
+
+    component.categoriaSeleccionada = 'SEGURIDAD';
+
+    expect(component.obtenerSubcategorias()).toEqual([
+      'CAMARAS',
+      'CAJAS_FUERTES'
+    ]);
+  });
+
+  it('debe seleccionar una subcategoria', () => {
+
+    component.seleccionarSubcategoria('CAMARAS');
+
+    expect(component.subcategoriaSeleccionada)
+      .toBe('CAMARAS');
+  });
+
+  it('debe mostrar productos filtrados cuando existe una subcategoria seleccionada', () => {
+
+    component.productos = [
+      {
+        ...productosMock[0],
+        descripcion: 'Camara de prueba',
+        stock: 10
+      }
+    ];
+
+    component.seleccionarSubcategoria('CAMARAS');
+
+    fixture.detectChanges();
+
+    expect(component.productosFiltrados.length)
+      .toBe(1);
+  });
+
+  it('debe filtrar productos por subcategoria', () => {
+
+    component.productos = productosMock;
+
+    component.seleccionarSubcategoria('CAMARAS');
+
+    expect(component.productosFiltrados.length)
+      .toBe(1);
+
+    expect(component.productosFiltrados[0].subcategoria)
+      .toBe('CAMARAS');
+  });
+
+  it('debe guardar la subcategoria seleccionada', () => {
+
+    component.seleccionarSubcategoria('CAMARAS');
+
+    expect(component.subcategoriaSeleccionada)
+      .toBe('CAMARAS');
+  });
+
+  it('debe mostrar precio normal cuando no existe descuento', () => {
+
+    component.productos = [productosMock[0]];
+
+    component.seleccionarSubcategoria('CAMARAS');
+
+    fixture.detectChanges();
+
+    expect(component.productosFiltrados[0].descuento)
+      .toBe(0);
   });
 
   it('debe mostrar el nombre de la subcategoria seleccionada', () => {
 
-  component.subcategoriaSeleccionada =
-    'CAMARAS';
+    component.subcategoriaSeleccionada = 'CAMARAS';
+    component.productosFiltrados = [productosMock[0]];
 
-  component.productosFiltrados = [
-    {} as any
-  ];
+    fixture.detectChanges();
 
-  fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
 
-  const html =
-    fixture.nativeElement as HTMLElement;
-
-  expect(html.textContent)
-    .toContain('CAMARAS');
-
+    expect(html.textContent)
+      .toContain('CAMARAS');
   });
+
   /*
    * FUTURAS PRUEBAS
    *
-   * - cargar productos desde ProductoService
-   * - filtrar productos por subcategoria
-   * - validar lista productosFiltrados
-   * - cubrir rama if(subcategoria)
-   * - cubrir rama else
+   * - validar errores de carga de productos
+   * - comprobar agregar al carrito con usuario autenticado
+   * - comprobar rechazo cuando no existe sesión
    */
-
 });

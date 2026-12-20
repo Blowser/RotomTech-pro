@@ -1,139 +1,157 @@
 import {
-  Component,
-  OnInit,
-  ChangeDetectorRef
-} from '@angular/core';
+  describe,
+  beforeEach,
+  afterEach,
+  it,
+  expect,
+  vi
+} from 'vitest';
 
-import { CommonModule } from '@angular/common';
+import {
+  ComponentFixture,
+  TestBed
+} from '@angular/core/testing';
 
 import {
   ActivatedRoute,
-  RouterLink
+  provideRouter,
+  convertToParamMap
 } from '@angular/router';
 
-import { Producto } from '../../models/producto';
+import { Subject, of } from 'rxjs';
+
+import { ProductoDetalle } from './producto-detalle';
 import { ProductoService } from '../../services/producto';
 import { CarritoService } from '../../services/carrito';
+import { Producto } from '../../models/producto';
 
-@Component({
-  selector: 'app-producto-detalle',
-  standalone: true,
-  imports: [
-    CommonModule,
-    RouterLink
-  ],
-  templateUrl: './producto-detalle.html',
-  styleUrl: './producto-detalle.css'
-})
-export class ProductoDetalle implements OnInit {
+describe('ProductoDetalle', () => {
 
-  producto?: Producto;
+  let component: ProductoDetalle;
+  let fixture: ComponentFixture<ProductoDetalle>;
+  let productoSubject: Subject<Producto>;
 
-  mensajeCarrito = '';
-  agregando = false;
+  const productoMock: Producto = {
+    id: 22,
+    nombre: 'Cámara de prueba',
+    descripcion: 'Producto de prueba',
+    precio: 10000,
+    descuento: 0.1,
+    stock: 5,
+    categoria: 'SEGURIDAD',
+    subcategoria: 'CAMARAS',
+    urlImagen: 'imagen.jpg',
+    marca: 'RotomTech'
+  };
 
-  constructor(
-    private route: ActivatedRoute,
-    private productoService: ProductoService,
-    private carritoService: CarritoService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  const productoServiceMock = {
+    obtenerPorId: vi.fn()
+  };
 
-  ngOnInit(): void {
+  const carritoServiceMock = {
+    agregar: vi.fn()
+  };
 
-    const id = Number(
-      this.route.snapshot.paramMap.get('id')
+  beforeEach(async () => {
+
+    sessionStorage.clear();
+    vi.clearAllMocks();
+
+    productoSubject = new Subject<Producto>();
+
+    productoServiceMock.obtenerPorId.mockReturnValue(
+      productoSubject.asObservable()
     );
 
-    console.log('ID DETALLE:', id);
+    carritoServiceMock.agregar.mockReturnValue(
+      of({
+        id: 1,
+        usuarioId: 61,
+        productoId: 22,
+        cantidad: 1
+      })
+    );
 
-    this.productoService
-      .obtenerPorId(id)
-      .subscribe({
-
-        next: (producto) => {
-
-          console.log('PRODUCTO DETALLE:', producto);
-
-          this.producto = producto;
-          this.cdr.detectChanges();
-
+    await TestBed.configureTestingModule({
+      imports: [ProductoDetalle],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: convertToParamMap({ id: '22' })
+            }
+          }
         },
-
-        error: (error) => {
-
-          console.error(
-            'Error al obtener producto',
-            error
-          );
-
+        {
+          provide: ProductoService,
+          useValue: productoServiceMock
+        },
+        {
+          provide: CarritoService,
+          useValue: carritoServiceMock
         }
+      ]
+    }).compileComponents();
 
+    fixture = TestBed.createComponent(ProductoDetalle);
+    component = fixture.componentInstance;
+
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
+  });
+
+  // Comprueba que el detalle consulte el producto de la ruta.
+  it('debe cargar el producto según su ID', () => {
+
+    expect(productoServiceMock.obtenerPorId)
+      .toHaveBeenCalledWith(22);
+
+    productoSubject.next(productoMock);
+
+    expect(component.producto?.nombre)
+      .toBe('Cámara de prueba');
+  });
+
+  // Sin sesión no se debe enviar nada al carrito.
+  it('debe solicitar inicio de sesión cuando no existe usuario', () => {
+
+    productoSubject.next(productoMock);
+
+    component.agregarAlCarrito();
+
+    expect(component.mensajeCarrito)
+      .toBe('Debes iniciar sesión para agregar productos.');
+
+    expect(carritoServiceMock.agregar)
+      .not.toHaveBeenCalled();
+  });
+
+  // Comprueba el POST con el usuario y producto correctos.
+  it('debe agregar el producto al carrito con usuario autenticado', () => {
+
+    productoSubject.next(productoMock);
+
+    sessionStorage.setItem(
+      'usuario',
+      JSON.stringify({ id: 61 })
+    );
+
+    component.agregarAlCarrito();
+
+    expect(carritoServiceMock.agregar)
+      .toHaveBeenCalledWith({
+        usuarioId: 61,
+        productoId: 22,
+        cantidad: 1
       });
-  }
 
-  agregarAlCarrito(): void {
+    expect(component.mensajeCarrito)
+      .toBe('Cámara de prueba agregado al carrito.');
+  });
 
-    if (!this.producto || this.agregando) {
-      return;
-    }
-
-    const usuarioGuardado = sessionStorage.getItem('usuario');
-
-    if (!usuarioGuardado) {
-      this.mensajeCarrito =
-        'Debes iniciar sesión para agregar productos.';
-      this.cdr.detectChanges();
-      return;
-    }
-
-    let usuarioId: number;
-
-    try {
-
-      const usuario = JSON.parse(usuarioGuardado);
-      usuarioId = Number(usuario.id);
-
-      if (!Number.isSafeInteger(usuarioId) || usuarioId <= 0) {
-        throw new Error('ID inválido');
-      }
-
-    } catch {
-
-      this.mensajeCarrito =
-        'No se pudo identificar al usuario.';
-
-      this.cdr.detectChanges();
-      return;
-    }
-
-    this.agregando = true;
-    this.mensajeCarrito = '';
-
-    this.carritoService.agregar({
-      usuarioId,
-      productoId: this.producto.id,
-      cantidad: 1
-    }).subscribe({
-
-      next: () => {
-
-        this.mensajeCarrito =
-          `${this.producto?.nombre} agregado al carrito.`;
-
-        this.agregando = false;
-        this.cdr.detectChanges();
-      },
-
-      error: () => {
-
-        this.mensajeCarrito =
-          'No se pudo agregar el producto al carrito.';
-
-        this.agregando = false;
-        this.cdr.detectChanges();
-      }
-
-    });
-  }
-}
+});
