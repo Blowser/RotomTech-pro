@@ -13,77 +13,70 @@
         routerLink="/"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }">
-
         Inicio
-
       </a>
 
       <a
         class="nav-link"
         routerLink="/productos"
         routerLinkActive="active">
-
         Catálogo
-
       </a>
 
-      
+      <ng-container *ngIf="usuario; else menuInvitado">
 
-    <ng-container *ngIf="usuario; else menuInvitado">
+        <!-- CARRITO ROTOM -->
+        <a
+          class="nav-link"
+          routerLink="/carrito"
+          routerLinkActive="active">
+          🛒 Mi carrito
+        </a>
 
-  <a
-    class="nav-link text-warning"
-    routerLink="/perfil">
+        <a
+          class="nav-link text-warning"
+          routerLink="/perfil">
+          👤 {{ usuario.nombre }}
+        </a>
 
-    👤 {{ usuario.nombre }}
+        <span class="nav-link text-secondary">
+          {{ usuario.rol }}
+        </span>
 
-  </a>
+        <a
+          *ngIf="usuario?.rol === 'ADMIN'"
+          class="nav-link text-info"
+          routerLink="/admin">
+          👑 Panel Admin
+        </a>
 
-  <span class="nav-link text-secondary">
-    {{ usuario.rol }}
-  </span>
-  
-  <a
-  *ngIf="usuario?.rol === 'ADMIN'"
-  class="nav-link text-info"
-  routerLink="/admin">
+        <a
+          class="nav-link text-danger"
+          href="#"
+          (click)="cerrarSesion()">
+          Salir
+        </a>
 
-  👑 Panel Admin
+      </ng-container>
 
-</a>
+      <ng-template #menuInvitado>
 
-  <a
-    class="nav-link text-danger"
-    href="#"
-    (click)="cerrarSesion()">
+        <a
+          class="nav-link"
+          routerLink="/login"
+          routerLinkActive="active">
+          Login
+        </a>
 
-    Salir
+        <a
+          class="nav-link"
+          routerLink="/registro"
+          routerLinkActive="active">
+          Registro
+        </a>
 
-  </a>
+      </ng-template>
 
-</ng-container>
-
-  <ng-template #menuInvitado>
-
-    <a
-      class="nav-link"
-      routerLink="/login"
-      routerLinkActive="active">
-
-      Login
-
-    </a>
-
-    <a
-      class="nav-link"
-      routerLink="/registro"
-      routerLinkActive="active">
-
-      Registro
-
-    </a>
-
-  </ng-template>
     </div>
 
   </div>
