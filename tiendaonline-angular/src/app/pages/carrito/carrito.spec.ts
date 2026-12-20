@@ -13,7 +13,7 @@ import {
 } from '@angular/core/testing';
 
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { Carrito } from './carrito';
 import { CarritoService } from '../../services/carrito';
@@ -59,7 +59,7 @@ describe('Carrito', () => {
   beforeEach(async () => {
 
     sessionStorage.clear();
-    vi.clearAllMocks();
+    vi.resetAllMocks();
 
     carritoServiceMock.obtenerPorUsuario.mockReturnValue(
       of([itemMock])
@@ -96,21 +96,55 @@ describe('Carrito', () => {
     sessionStorage.clear();
   });
 
-  // Sin sesión no se consulta el backend.
+  // No permite consultar el carrito sin sesión.
   it('debe solicitar inicio de sesión cuando no existe usuario', () => {
-
     fixture.detectChanges();
 
     expect(component.mensajeError)
       .toBe('Debes iniciar sesión para ver tu carrito.');
 
+    expect(component.cargando).toBe(false);
     expect(carritoServiceMock.obtenerPorUsuario)
       .not.toHaveBeenCalled();
   });
 
-  // Obtiene los registros del carrito y sus datos de producto.
-  it('debe cargar productos del usuario autenticado', () => {
+  // Rechaza sesiones que no contienen un JSON válido.
+  it('debe rechazar una sesión con JSON incorrecto', () => {
+    sessionStorage.setItem('usuario', '{invalido');
 
+    fixture.detectChanges();
+
+    expect(component.mensajeError)
+      .toBe('No se pudo identificar al usuario.');
+
+    expect(component.cargando).toBe(false);
+    expect(carritoServiceMock.obtenerPorUsuario)
+      .not.toHaveBeenCalled();
+  });
+
+  // Rechaza identificadores de usuario inválidos.
+  it.each([
+    { id: 0 },
+    { id: -1 },
+    { id: 'abc' },
+    { id: 1.5 },
+    { id: null },
+    {}
+  ])('debe rechazar un ID inválido: %j', (usuario) => {
+    sessionStorage.setItem('usuario', JSON.stringify(usuario));
+
+    fixture.detectChanges();
+
+    expect(component.mensajeError)
+      .toBe('No se pudo identificar al usuario.');
+
+    expect(component.cargando).toBe(false);
+    expect(carritoServiceMock.obtenerPorUsuario)
+      .not.toHaveBeenCalled();
+  });
+
+  // Obtiene los registros y los datos del producto.
+  it('debe cargar productos del usuario autenticado', () => {
     sessionStorage.setItem(
       'usuario',
       JSON.stringify({ id: 61 })
@@ -124,31 +158,98 @@ describe('Carrito', () => {
     expect(productoServiceMock.obtenerPorId)
       .toHaveBeenCalledWith(22);
 
-    expect(component.productosCarrito.length)
-      .toBe(1);
-
+    expect(component.productosCarrito).toHaveLength(1);
     expect(component.productosCarrito[0].producto.nombre)
       .toBe('Cámara de prueba');
+
+    expect(component.cargando).toBe(false);
   });
 
-  // Considera descuento y cantidad.
-  it('debe calcular correctamente el total del carrito', () => {
+  // Un carrito sin productos debe mostrar una lista vacía.
+  it('debe manejar correctamente un carrito vacío', () => {
+    sessionStorage.setItem(
+      'usuario',
+      JSON.stringify({ id: 61 })
+    );
 
-    component.productosCarrito = [
-      {
-        item: itemMock,
-        producto: productoMock
+    carritoServiceMock.obtenerPorUsuario.mockReturnValue(
+      of([])
+    );
+
+    fixture.detectChanges();
+
+    expect(component.productosCarrito).toEqual([]);
+    expect(component.cargando).toBe(false);
+    expect(component.mensajeError).toBe('');
+    expect(productoServiceMock.obtenerPorId)
+      .not.toHaveBeenCalled();
+  });
+
+  // Gestiona errores al consultar el servicio de carrito.
+  it('debe mostrar error cuando falla la consulta del carrito', () => {
+    sessionStorage.setItem(
+      'usuario',
+      JSON.stringify({ id: 61 })
+    );
+
+    carritoServiceMock.obtenerPorUsuario.mockReturnValue(
+      throwError(() => new Error('Error de servidor'))
+    );
+
+    fixture.detectChanges();
+
+    expect(component.mensajeError)
+      .toBe('No se pudo consultar el carrito.');
+
+    expect(component.cargando).toBe(false);
+  });
+
+  // Conserva los productos disponibles si otro falla.
+  it('debe conservar productos válidos cuando otro no se puede cargar', () => {
+    sessionStorage.setItem(
+      'usuario',
+      JSON.stringify({ id: 61 })
+    );
+
+    const segundoItem: CarritoItem = {
+      id: 2,
+      usuarioId: 61,
+      productoId: 23,
+      cantidad: 1
+    };
+
+    carritoServiceMock.obtenerPorUsuario.mockReturnValue(
+      of([itemMock, segundoItem])
+    );
+
+    productoServiceMock.obtenerPorId.mockImplementation(
+      (id: number) => {
+        if (id === 22) {
+          return of(productoMock);
+        }
+        return throwError(() => new Error('Producto no disponible'));
       }
-    ];
+    );
 
-    // 10000 con 10% de descuento, multiplicado por 2.
-    expect(component.obtenerTotal())
-      .toBe(18000);
+    const consoleSpy = vi.spyOn(console, 'error')
+      .mockImplementation(() => {});
+
+    fixture.detectChanges();
+
+    expect(component.productosCarrito).toHaveLength(1);
+    expect(component.productosCarrito[0].item.productoId)
+      .toBe(22);
+
+    expect(component.mensajeError)
+      .toBe('Algunos productos no pudieron cargarse.');
+
+    expect(component.cargando).toBe(false);
+
+    consoleSpy.mockRestore();
   });
 
-  // Elimina el producto y vuelve a consultar el carrito.
+  // La eliminación exitosa vuelve a cargar el carrito.
   it('debe eliminar un producto del carrito', () => {
-
     sessionStorage.setItem(
       'usuario',
       JSON.stringify({ id: 61 })
@@ -163,6 +264,65 @@ describe('Carrito', () => {
 
     expect(carritoServiceMock.obtenerPorUsuario)
       .toHaveBeenCalledTimes(2);
+  });
+
+  // Evita eliminar productos si no hay usuario identificado.
+  it('no debe eliminar productos sin usuario autenticado', () => {
+    component.usuarioId = null;
+
+    component.eliminarProducto(22);
+
+    expect(carritoServiceMock.eliminar)
+      .not.toHaveBeenCalled();
+  });
+
+  // Gestiona errores al eliminar un producto.
+  it('debe mostrar error cuando falla la eliminación', () => {
+    component.usuarioId = 61;
+
+    carritoServiceMock.eliminar.mockReturnValue(
+      throwError(() => new Error('Error al eliminar'))
+    );
+
+    component.eliminarProducto(22);
+
+    expect(component.mensajeError)
+      .toBe('No se pudo eliminar el producto.');
+  });
+
+  // No consulta el servicio si no existe usuarioId.
+  it('no debe cargar carrito cuando usuarioId es null', () => {
+    component.usuarioId = null;
+
+    component.cargarCarrito();
+
+    expect(carritoServiceMock.obtenerPorUsuario)
+      .not.toHaveBeenCalled();
+  });
+
+  // Aplica correctamente el descuento.
+  it('debe calcular el precio con descuento', () => {
+    expect(component.obtenerPrecio(productoMock))
+      .toBe(9000);
+  });
+
+  // Considera descuento y cantidad para calcular el total.
+  it('debe calcular correctamente el total del carrito', () => {
+    component.productosCarrito = [
+      {
+        item: itemMock,
+        producto: productoMock
+      }
+    ];
+
+    expect(component.obtenerTotal()).toBe(18000);
+  });
+
+  // Un carrito vacío tiene total cero.
+  it('debe devolver total cero cuando el carrito está vacío', () => {
+    component.productosCarrito = [];
+
+    expect(component.obtenerTotal()).toBe(0);
   });
 
 });
